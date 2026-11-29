@@ -360,7 +360,10 @@ class NotificationsModule extends NotchModule {
                 const path = gicon.get_file().get_path();
                 if (path)
                     pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(path, 16, 16);
-            } else {
+            } else if (gicon instanceof Gio.ThemedIcon) {
+                // Only look up themed icons: calling load_icon() on in-memory
+                // LoadableIcons like St.ImageContent (e.g. screenshot banners)
+                // corrupts heap memory in libst and aborts gnome-shell.
                 this._iconTheme ??= new St.IconTheme();
                 const info = this._iconTheme.lookup_by_gicon(gicon, 16, 0);
                 pixbuf = info?.load_icon() ?? null;
